@@ -2,7 +2,9 @@ package source
 
 import (
 	"context"
+	"errors"
 	"log/slog"
+	"strconv"
 	"time"
 
 	"github.com/nisaguven/artci/internal/metrics"
@@ -52,6 +54,7 @@ func (p *Poller) tick(ctx context.Context, name string, failures *int) time.Dura
 	if ctx.Err() != nil {
 		return 0
 	}
+	metrics.SourceRequests.WithLabelValues(name, requestStatus(err)).Inc()
 	if err != nil {
 		*failures++
 		metrics.SourceUp.WithLabelValues(name).Set(0)
@@ -78,4 +81,18 @@ func (p *Poller) tick(ctx context.Context, name string, failures *int) time.Dura
 			"dlq", st.DLQ, "took", time.Since(start).Round(time.Millisecond))
 	}
 	return Jitter(p.Interval, 0.1, nil)
+}
+
+// requestStatus, tur sonucunu metrik etiketine çevirir. HTTP hatalarında durum
+// kodu korunur: 429 (sorgu sınırı) ile 5xx (kaynak arızası) ayırt edilebilsin.
+// Ağ, zaman aşımı ve ayrıştırma hataları "error" olur.
+func requestStatus(err error) string {
+	if err == nil {
+		return "ok"
+	}
+	var st *ErrStatus
+	if errors.As(err, &st) {
+		return strconv.Itoa(st.Code)
+	}
+	return "error"
 }

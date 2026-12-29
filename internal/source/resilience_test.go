@@ -3,6 +3,9 @@ package source
 import (
 	"context"
 	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"sync"
 	"testing"
 	"time"
@@ -214,5 +217,22 @@ func TestPoller_RunStopsOnCancel(t *testing.T) {
 	}
 	if f.calls != 1 {
 		t.Errorf("ilk tur hemen çalışmalı, calls=%d", f.calls)
+	}
+}
+
+func TestRequestStatus(t *testing.T) {
+	for _, code := range []int{429, 503} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { w.WriteHeader(code) }))
+		_, err := (&AFAD{HTTP: NewHTTPClient(""), BaseURL: srv.URL}).Fetch(context.Background())
+		srv.Close()
+		if got := requestStatus(err); got != fmt.Sprint(code) {
+			t.Errorf("HTTP %d için etiket %q", code, got)
+		}
+	}
+	if got := requestStatus(nil); got != "ok" {
+		t.Errorf("başarı etiketi %q", got)
+	}
+	if got := requestStatus(errors.New("zaman aşımı")); got != "error" {
+		t.Errorf("ağ hatası etiketi %q", got)
 	}
 }
