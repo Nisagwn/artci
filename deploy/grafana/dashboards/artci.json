@@ -172,7 +172,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "sum by (source) (increase(artci_dlq_messages_total[1h]))",
+     "expr": "sum by (source) (increase(artci_dlq_messages_total[1h])) or 0 * sum by (source) (artci_source_up)",
      "legendFormat": "{{source}}"
     }
    ],
@@ -559,7 +559,7 @@
       "type": "prometheus",
       "uid": "prometheus"
      },
-     "expr": "increase(artci_llm_cost_usd_total[24h])",
+     "expr": "sum(increase(artci_llm_cost_usd_total[24h]))",
      "legendFormat": "USD"
     }
    ],
