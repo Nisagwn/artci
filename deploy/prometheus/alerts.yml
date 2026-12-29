@@ -13,6 +13,19 @@ groups:
         annotations:
           summary: "{{ $labels.source }} kaynağına 15 dakikadır ulaşılamıyor"
 
+      # Belgelenmemiş bir sorgu sınırına takılırsak ilk işaret budur (Plan §18).
+      # 30 sn aralıkla saatte ~120 istek atılır; %5 yaklaşık 6 hatalı yanıttır.
+      - alert: KaynakIstekleriReddediyor
+        expr: |
+          (
+            sum by (source) (increase(artci_source_requests_total{status=~"429|5.."}[1h]))
+            / sum by (source) (increase(artci_source_requests_total[1h]))
+          ) > 0.05
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.source }}: son 1 saatteki isteklerin {{ $value | humanizePercentage }} kadarı 429/5xx (sorgu aralığını artırın)"
+
       - alert: ToplayiciKapali
         expr: up{service=~"ingest-.*"} == 0
         for: 5m

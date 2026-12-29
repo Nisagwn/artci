@@ -26,6 +26,9 @@ Go · PostgreSQL + PostGIS · Redis Streams · Prometheus + Grafana · Docker Co
 
 ### Telegram abonelikleri
 
+Bot adı: [@artci_deprem_bot](https://t.me/artci_deprem_bot). Canlı kurulum
+yapılana kadar bot sürekli açık değildir.
+
 Bot, il adıyla abonelik oluşturmayı ve düğmeler üzerinden abonelik yönetimini
 destekler. `İzmir` mesajı, il merkezinin **100 km** çevresindeki **M ≥ 3,5**
 depremler için abonelik oluşturur. `İzmir 50 3` mesajı ise yarıçapı 50 km,
@@ -313,9 +316,19 @@ yayımlanmıştır. İnceleme, raporun önce başka bir olayla eşleşip sonrada
 ayrı bir olaya taşınmış olabileceğini göstermektedir; ölçüm bu süreyi
 gecikmeye dahil eder.
 
-Bu sayılar uçtan uca **bildirim** gecikmesi değildir: kaynakların kendi
-yayın gecikmesi (dakikalar) ve Telegram gönderimi dahil değil. Plan'ın
-"p95 < 10 sn" hedefi canlıda `artci_notify_latency_seconds` ile ölçülecek.
+**Bildirim gecikmesi** (ilk rapor hatta ulaştığı an → bildirimin kuyruktan
+çıkışı) aynı 200 raporla, Compose yığınında ve 20 test aboneliğiyle ölçüldü.
+Token verilmediği için mesajlar Telegram'a gitmedi, yalnızca loglandı:
+
+| Ölçüm | Sonuç |
+|---|---|
+| Bildirim gecikmesi, 10× hız (2100 bildirim, 105 olay) | **p50 0,04 sn · p95 1,9 sn · p99 3,4 sn · en yüksek 7,0 sn** |
+
+Bu sayılara kaynakların kendi yayın gecikmesi (dakikalar) ve Telegram API
+çağrısı dahil değildir. Kuyruğun uzaması beklenir: 10× hızda aynı sohbete art
+arda düşen bildirimler sohbet başına 1 mesaj/sn sınırını bekler. Plan'ın
+"p95 < 10 sn" hedefi bu koşulda sağlanıyor; gerçek Telegram gönderimiyle
+canlıda `artci_notify_latency_seconds` üzerinden doğrulanacak.
 
 Yeniden üretmek için:
 
@@ -446,9 +459,15 @@ Grafana panosu ([`deploy/grafana/dashboards/artci.json`](deploy/grafana/dashboar
 alarmlar ([`deploy/prometheus/alerts.yml`](deploy/prometheus/alerts.yml)):
 
 - Bir kaynağa 15 dakikadır ulaşılamaması; sakin dönemlerde yanlış alarmı azaltmak için rapor sayısı yerine kaynak erişimi izlenir.
+- AFAD veya Kandilli isteklerinin son 1 saatte %5'inden fazlası 429/5xx dönüyor (olası sorgu sınırı)
 - DLQ son 1 saatte 10'dan fazla kayıt aldı
 - Bildirim gecikmesi p95 > 30 sn
 - LLM özetlerinin %20'sinden fazlası reddediliyor
+
+![Grafana panosu: kaynak sağlığı, tekilleştirme, bildirim ve özet panelleri](docs/img/grafana.png)
+
+*Yerel Compose yığını, üç kaynaktan canlı veri. Bildirimler test abonelikleriyle
+ve Telegram'a gönderilmeden üretildi; LLM anahtarı verilmedi.*
 
 ## Çalıştırma
 

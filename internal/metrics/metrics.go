@@ -29,6 +29,10 @@ var (
 	SourceLastSuccess = promauto.NewGaugeVec(prometheus.GaugeOpts{
 		Name: "artci_source_last_success_timestamp_seconds", Help: "Kaynaktan son başarılı okuma zamanı",
 	}, []string{"source"})
+	SourceRequests = promauto.NewCounterVec(prometheus.CounterOpts{
+		Name: "artci_source_requests_total",
+		Help: "Sorgulanan kaynağa atılan istekler; status: ok, HTTP durum kodu (429, 503...) veya error",
+	}, []string{"source", "status"})
 	MergeDecisions = promauto.NewCounterVec(prometheus.CounterOpts{
 		Name: "artci_merge_decisions_total", Help: "new_event / attached / update / noop",
 	}, []string{"decision"})
