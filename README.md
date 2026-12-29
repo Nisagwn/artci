@@ -26,6 +26,9 @@ Go · PostgreSQL + PostGIS · Redis Streams · Prometheus + Grafana · Docker Co
 
 ### Telegram abonelikleri
 
+Bot adı: [@artci_deprem_bot](https://t.me/artci_deprem_bot). Canlı kurulum
+yapılana kadar bot sürekli açık değildir.
+
 Bot, il adıyla abonelik oluşturmayı ve düğmeler üzerinden abonelik yönetimini
 destekler. `İzmir` mesajı, il merkezinin **100 km** çevresindeki **M ≥ 3,5**
 depremler için abonelik oluşturur. `İzmir 50 3` mesajı ise yarıçapı 50 km,
@@ -460,6 +463,11 @@ alarmlar ([`deploy/prometheus/alerts.yml`](deploy/prometheus/alerts.yml)):
 - DLQ son 1 saatte 10'dan fazla kayıt aldı
 - Bildirim gecikmesi p95 > 30 sn
 - LLM özetlerinin %20'sinden fazlası reddediliyor
+
+![Grafana panosu: kaynak sağlığı, tekilleştirme, bildirim ve özet panelleri](docs/img/grafana.png)
+
+*Yerel Compose yığını, üç kaynaktan canlı veri. Bildirimler test abonelikleriyle
+ve Telegram'a gönderilmeden üretildi; LLM anahtarı verilmedi.*
 
 ## Çalıştırma
 
