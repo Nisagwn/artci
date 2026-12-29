@@ -313,9 +313,19 @@ yayımlanmıştır. İnceleme, raporun önce başka bir olayla eşleşip sonrada
 ayrı bir olaya taşınmış olabileceğini göstermektedir; ölçüm bu süreyi
 gecikmeye dahil eder.
 
-Bu sayılar uçtan uca **bildirim** gecikmesi değildir: kaynakların kendi
-yayın gecikmesi (dakikalar) ve Telegram gönderimi dahil değil. Plan'ın
-"p95 < 10 sn" hedefi canlıda `artci_notify_latency_seconds` ile ölçülecek.
+**Bildirim gecikmesi** (ilk rapor hatta ulaştığı an → bildirimin kuyruktan
+çıkışı) aynı 200 raporla, Compose yığınında ve 20 test aboneliğiyle ölçüldü.
+Token verilmediği için mesajlar Telegram'a gitmedi, yalnızca loglandı:
+
+| Ölçüm | Sonuç |
+|---|---|
+| Bildirim gecikmesi, 10× hız (2100 bildirim, 105 olay) | **p50 0,04 sn · p95 1,9 sn · p99 3,4 sn · en yüksek 7,0 sn** |
+
+Bu sayılara kaynakların kendi yayın gecikmesi (dakikalar) ve Telegram API
+çağrısı dahil değildir. Kuyruğun uzaması beklenir: 10× hızda aynı sohbete art
+arda düşen bildirimler sohbet başına 1 mesaj/sn sınırını bekler. Plan'ın
+"p95 < 10 sn" hedefi bu koşulda sağlanıyor; gerçek Telegram gönderimiyle
+canlıda `artci_notify_latency_seconds` üzerinden doğrulanacak.
 
 Yeniden üretmek için:
 
