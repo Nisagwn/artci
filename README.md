@@ -446,6 +446,7 @@ Grafana panosu ([`deploy/grafana/dashboards/artci.json`](deploy/grafana/dashboar
 alarmlar ([`deploy/prometheus/alerts.yml`](deploy/prometheus/alerts.yml)):
 
 - Bir kaynağa 15 dakikadır ulaşılamaması; sakin dönemlerde yanlış alarmı azaltmak için rapor sayısı yerine kaynak erişimi izlenir.
+- AFAD veya Kandilli isteklerinin son 1 saatte %5'inden fazlası 429/5xx dönüyor (olası sorgu sınırı)
 - DLQ son 1 saatte 10'dan fazla kayıt aldı
 - Bildirim gecikmesi p95 > 30 sn
 - LLM özetlerinin %20'sinden fazlası reddediliyor

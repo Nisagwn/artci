@@ -359,6 +359,7 @@ Bu testler CI'da her commit'te çalışacak (gerçek LLM yerine kayıtlı yanıt
 | `artci_ingest_reports_total{source}` | counter | Kaynak başına gelen rapor |
 | `artci_ingest_lag_seconds{source}` | histogram | Depremin olduğu an → raporun bize ulaştığı an |
 | `artci_source_up{source}` | gauge | Kaynak erişilebilir mi |
+| `artci_source_requests_total{source,status}` | counter | AFAD ve Kandilli istekleri: `ok`, HTTP durum kodu veya `error` |
 | `artci_merge_decisions_total{decision}` | counter | `new_event` / `attached` / `update` / `noop` |
 | `artci_dlq_messages_total{source}` | counter | Ayrıştırılamayan kayıtlar |
 | `artci_notify_latency_seconds` | histogram | İlk rapor → bildirim gönderimi |
@@ -368,6 +369,7 @@ Bu testler CI'da her commit'te çalışacak (gerçek LLM yerine kayıtlı yanıt
 ### Alarmlar
 
 - Bir kaynaktan 15 dakikadır rapor gelmiyor
+- AFAD veya Kandilli isteklerinin son 1 saatte %5'inden fazlası 429/5xx dönüyor
 - DLQ son 1 saatte 10'dan fazla mesaj aldı
 - Bildirim gecikmesi p95 > 30 sn
 - LLM özetlerinin %20'sinden fazlası reddediliyor
@@ -508,7 +510,7 @@ Her adımın sonunda **"bitti sayılır"** kriteri var. Kriter sağlanmadan sonr
 
 **Açık sorular:**
 - [x] Kandilli verisine erişim için en uygun ve izinli yol hangisi? → Herkese açık `lst0.asp` sayfası, 30 sn aralıkla ve açık `User-Agent` ile (Türkiye saati, Windows-1254).
-- [ ] AFAD API'sinin sorgu sınırı var mı? → Belgelenmiş bir sınır bulamadım; 30 sn aralık + backoff + circuit breaker ile korunuyor. Canlıda 429/5xx oranı izlenecek.
+- [ ] AFAD API'sinin sorgu sınırı var mı? → Belgelenmiş bir sınır bulamadım; 30 sn aralık + backoff + circuit breaker ile korunuyor. Canlıda 429/5xx oranı `artci_source_requests_total` ile izlenecek; %5'i aşarsa `KaynakIstekleriReddediyor` alarmı çalar.
 - [x] Yer adları için hangi şehir/ilçe veri setini kullanacağım? → İlçe adı kaynağın kendi yer adından; "en yakın il" için `internal/geo` içindeki 81 il merkezi.
 
 ---
