@@ -36,7 +36,7 @@
    "gridPos": {
     "x": 0,
     "y": 1,
-    "w": 8,
+    "w": 6,
     "h": 5
    },
    "targets": [
@@ -102,9 +102,9 @@
     "uid": "prometheus"
    },
    "gridPos": {
-    "x": 8,
+    "x": 6,
     "y": 1,
-    "w": 8,
+    "w": 6,
     "h": 5
    },
    "targets": [
@@ -160,9 +160,9 @@
     "uid": "prometheus"
    },
    "gridPos": {
-    "x": 16,
+    "x": 12,
     "y": 1,
-    "w": 8,
+    "w": 6,
     "h": 5
    },
    "targets": [
@@ -203,6 +203,61 @@
      ]
     }
    }
+  },
+  {
+   "id": 17,
+   "title": "429 / 5xx oranı (son 1 saat)",
+   "type": "stat",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "gridPos": {
+    "x": 18,
+    "y": 1,
+    "w": 6,
+    "h": 5
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "expr": "(sum by (source) (increase(artci_source_requests_total{status=~\"429|5..\"}[1h])) or 0 * sum by (source) (increase(artci_source_requests_total[1h]))) / sum by (source) (increase(artci_source_requests_total[1h]))",
+     "legendFormat": "{{source}}"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "red",
+        "value": 0.05
+       }
+      ]
+     },
+     "unit": "percentunit"
+    },
+    "overrides": []
+   },
+   "options": {
+    "colorMode": "value",
+    "graphMode": "none",
+    "reduceOptions": {
+     "calcs": [
+      "lastNotNull"
+     ]
+    }
+   },
+   "description": "Sorgulanan kaynakların (AFAD, Kandilli) sorgu sınırı veya sunucu hatası döndürdüğü isteklerin payı. EMSC canlı akış olduğu için burada yoktur."
   },
   {
    "id": 5,
